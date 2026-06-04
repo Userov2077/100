@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Hundred | Цифровая экосистема для ЖК, акимата и бизнеса</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #010101;
+            font-family: 'Inter', sans-serif;
+            color: #eceef5;
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        /* абстрактный фон — "аврора" + сетка */
+        .bg-aura {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 10% 20%, rgba(20, 50, 90, 0.5), transparent 65%),
+                        radial-gradient(circle at 90% 80%, rgba(100, 60, 160, 0.3), transparent 70%);
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image: 
+                linear-gradient(rgba(70, 130, 220, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(70, 130, 220, 0.08) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+        }
+
+        /* основной layout */
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .side-nav {
+            width: 280px;
+            flex-shrink: 0;
+            padding: 2rem 1rem 2rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1.2rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            background: rgba(2, 5, 12, 0.5);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid rgba(80, 140, 240, 0.25);
+            z-index: 10;
+        }
+
+        .logo-area {
+            margin-bottom: 2rem;
+            padding-left: 0.5rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(125deg, #ffffff, #7aa9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            font-weight: 400;
+            color: #4466cc;
+            background: none;
+            -webkit-background-clip: unset;
+            background-clip: unset;
+        }
+
+        .nav-btn {
+            background: rgba(20, 28, 45, 0.6);
+            border: 1px solid rgba(70, 130, 220, 0.3);
+            border-radius: 48px;
+            padding: 0.85rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            color: #ccdeff;
+            backdrop-filter: blur(4px);
+            font-family: inherit;
+            width: 100%;
+        }
+
+        .nav-btn i {
+            width: 28px;
+            font-size: 1.25rem;
+            text-align: center;
+        }
+
+        .nav-btn:hover {
+            background: #142438;
+            border-color: #4f9eff;
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 6px 14px rgba(0, 50, 120, 0.3);
+        }
+
+        .nav-btn.active {
+            background: #1e3a5f;
+            border-color: #5aa6ff;
+            color: white;
+            box-shadow: 0 0 12px rgba(79, 158, 255, 0.3);
+        }
+
+        /* ========== CONTENT WINDOW ========== */
+        .content-window {
+            flex: 1;
+            padding: 2rem 2.8rem 3rem 2.8rem;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .view {
+            animation: fadeSlide 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-glass {
+            background: rgba(12, 18, 30, 0.55);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            border: 1px solid rgba(90, 150, 255, 0.2);
+            padding: 1.8rem;
+            transition: 0.2s;
+        }
+
+        .badge-light {
+            background: #14233a;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            width: fit-content;
+            color: #8bb5ff;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #fff, #9bbdff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1.2rem;
+        }
+
+        h2 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            margin: 1.5rem 0 1rem 0;
+            letter-spacing: -0.3px;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin: 2rem 0;
+        }
+
+        .stat-block {
+            background: #0a0f1a;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            border-left: 4px solid #3f8aff;
+        }
+
+        hr {
+            margin: 2rem 0;
+            border-color: #1f2a40;
+        }
+
+        @media (max-width: 850px) {
+            .side-nav {
+                width: 100px;
+                padding: 1rem 0.5rem;
+                align-items: center;
+            }
+            .nav-btn span:not(i) {
+                display: none;
+            }
+            .nav-btn i {
+                margin: 0;
+                font-size: 1.5rem;
+                width: auto;
+            }
+            .logo-area .logo span, .logo-area .logo {
+                display: none;
+            }
+            .content-window {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 2.3rem;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .side-nav {
+                display: none;
+            }
+            .content-window {
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-aura"></div>
+<div class="bg-grid"></div>
+
+<div class="app-wrapper">
+    <div class="side-nav">
+        <div class="logo-area">
+            <div class="logo">Hun<span>dred</span></div>
+        </div>
+        <button class="nav-btn active" data-view="overall">
+            <i class="fas fa-globe-asia"></i> <span>Обзор проекта</span>
+        </button>
+        <button class="nav-btn" data-view="government">
+            <i class="fas fa-landmark"></i> <span>Для города</span>
+        </button>
+        <button class="nav-btn" data-view="management">
+            <i class="fas fa-building-user"></i> <span>Для ОСИ / УК</span>
+        </button>
+        <button class="nav-btn" data-view="residents">
+            <i class="fas fa-users"></i> <span>Жителям</span>
+        </button>
+        <button class="nav-btn" data-view="monetization">
+            <i class="fas fa-chart-line"></i> <span>Бизнес-модель</span>
+        </button>
+        <button class="nav-btn" data-view="roadmap">
+            <i class="fas fa-road"></i> <span>Дорожная карта</span>
+        </button>
+    </div>
+
+    <div class="content-window" id="mainContent">
+    </div>
+</div>
+
+<script>
+    const viewsData = {
+        overall: {
+            title: "Hundred: ИИ-экосистема для вашего ЖК",
+            content: `
+                <div class="view">
+                    <div class="badge-light">AI + WhatsApp + Smart City</div>
+                    <h1>Эволюция управления<br>жилыми комплексами</h1>
+                    <p style="font-size:1.1rem; margin-bottom:2rem">Проект <strong>Hundred</strong> — это ИИ-помощник на базе WhatsApp-бота, который заменяет хаотичные соседские чаты на структурированную коммуникацию. Жильцы решают бытовые вопросы за секунды, ОСИ автоматизирует рутину, а город получает прозрачную аналитику без конфликтов.</p>
+                    <div class="grid-2">
+                        <div class="stat-block"><i class="fas fa-rocket" style="color:#6ea5ff"></i> <strong>Уже в работе:</strong> Пилот в ЖК на 850 квартир (Астана)</div>
+                        <div class="stat-block"><i class="fas fa-brain"></i> <strong>Технологии:</strong> Gemini AI, Supabase</div>
+                        <div class="stat-block"><i class="fas fa-bolt"></i> <strong>Мгновенно:</strong> Решение парковочных конфликтов</div>
+                        <div class="stat-block"><i class="fas fa-shield-alt"></i> <strong>Локально:</strong> Соблюдение законов РК о данных</div>
+                    </div>
+                    <div class="card-glass">
+                        <i class="fas fa-comment-dots" style="font-size:2rem; margin-bottom:0.5rem; display:inline-block"></i>
+                        <h3>Как это работает</h3>
+                        <p>Житель пишет в привычный WhatsApp. Бот анализирует запрос (шум, поломка, мешающая машина, потерянная вещь). Он либо сам связывает жителей напрямую (например, по номеру авто), либо формирует четкую заявку для ОСИ. Никакого спама — ИИ задает нужные уточняющие вопросы и передает суть.</p>
+                    </div>
+                </div>
+            `
+        },
+        government: {
+            title: "Ценность для города и государства",
+            content: `
+                <div class="view">
+                    <span class="badge-light"><i class="fas fa-landmark"></i> Smart City интеграция</span>
+                    <h2>Превентивное управление и прозрачность</h2>
+                    <p>Hundred предоставляет городу инструмент для снижения социальной напряженности в сфере ЖКХ. Система перехватывает бытовые конфликты внутри дома до того, как они превратятся в жалобы в государственные инстанции.</p>
+                    <div class="grid-2">
+                        <div class="card-glass"><i class="fas fa-chart-line"></i> <h3>Разгрузка госаппарата</h3><p>До 65% базовых жалоб (парковка, шум, мелкие поломки) закрываются автоматически за счет саморегуляции через бота.</p></div>
+                        <div class="card-glass"><i class="fas fa-database"></i> <h3>Реальная аналитика</h3><p>Формирование объективных данных по работе ОСИ/УК: тепловые карты проблем по районам, скорость реагирования сервисных компаний.</p></div>
+                    </div>
+                </div>
+            `
+        },
+        management: {
+            title: "Для председателей ОСИ и УК",
+            content: `
+                <div class="view">
+                    <span class="badge-light"><i class="fas fa-building"></i> B2B Решение</span>
+                    <h2>Конец хаосу в домовых чатах</h2>
+                    <p>Hundred работает как неутомимый цифровой диспетчер. Вместо полотна текста с возмущениями и перепалками соседей, председатель ОСИ получает структурированную канбан-доску с заявками.</p>
+                    <div class="grid-2">
+                        <div class="card-glass"><i class="fas fa-filter"></i><h3>Фильтрация спама</h3><p>Бот отсекает флуд и агрессию. ОСИ получает только суть: "Квартира 45, течет труба, фото приложено".</p></div>
+                        <div class="card-glass"><i class="fas fa-handshake"></i><h3>Экономия нервов и времени</h3><p>Вопросы из разряда "Чья машина подперла?" решаются жителями напрямую через бота, полностью исключая председателя из конфликта.</p></div>
+                    </div>
+                </div>
+            `
+        },
+        residents: {
+            title: "Жителям: комфорт и скорость",
+            content: `
+                <div class="view">
+                    <i class="fas fa-users" style="font-size:2rem"></i>
+                    <h2>Ваш личный консьерж в смартфоне</h2>
+                    <p>Больше не нужно листать сотни сообщений или искать номер сантехника. Достаточно просто написать боту Hundred в WhatsApp так, как вы пишете другу.</p>
+                    <div class="grid-2">
+                        <div class="card-glass"><i class="fas fa-car"></i><h3>Умная парковка</h3><p>Укажите госномер мешающей машины — бот (если владелец в базе) сам анонимно свяжется с ним и попросит перепарковать авто.</p></div>
+                        <div class="card-glass"><i class="fas fa-search"></i><h3>Бюро находок</h3><p>Нашли ключи? Скиньте фото боту. Потеряли наушники? Спросите бота. Hundred мгновенно сопоставляет находки и пропажи внутри ЖК.</p></div>
+                    </div>
+                </div>
+            `
+        },
+        monetization: {
+            title: "Бизнес-модель",
+            content: `
+                <div class="view">
+                    <span class="badge-light"><i class="fas fa-chart-pie"></i> SaaS Модель</span>
+                    <h2>Понятная и гибкая монетизация</h2>
+                    <p style="margin-top: 1rem; font-size: 1.1rem;">Hundred работает по классической B2B модели подписки, предоставляя программное обеспечение как услугу для управляющих компаний.</p>
+                    <div class="grid-2">
+                        <div class="card-glass"><h3>📌 B2B Подписка (ОСИ/УК)</h3><p>Фиксированная абонентская плата (от 30 000 ₸/мес за один ЖК) за доступ к CRM-системе, аналитике и безлимитному использованию бота жильцами. Первый месяц (пилот) — бесплатно.</p></div>
+                        <div class="card-glass"><h3>🚀 Текущий статус (MVP)</h3><p>Идет активное тестирование продукта на реальных пользователях в ЖК на 850 квартир. В процессе валидируется ценность продукта, собирается фидбек и уточняется unit-экономика.</p></div>
+                    </div>
+                </div>
+            `
+        },
+        roadmap: {
+            title: "Дорожная карта",
+            content: `
+                <div class="view">
+                    <div class="badge-light"><i class="fas fa-road"></i> Планы на 2026–2027</div>
+                    <h2>От пилота к стандарту Smart City</h2>
+                    <div class="grid-2">
+                        <div class="card-glass"><i class="fas fa-vial"></i><h3>Q3 2026 (Сейчас)</h3><p>Live-тестирование в Астане. Сбор обратной связи от жильцов и ОСИ, отладка ИИ-модели, стабилизация архитектуры.</p></div>
+                        <div class="card-glass"><i class="fas fa-rocket"></i><h3>Q3-Q4 2026</h3><p>Коммерческий запуск. Масштабирование на 15-20 новых жилых комплексов. Интеграция с локальными сервисными службами.</p></div>
+                        <div class="card-glass"><i class="fas fa-chart-simple"></i><h3>2028 год</h3><p>Выход в другие регионы РК. Формирование публичных и независимых рейтингов УК на основе Data Science.</p></div>
+                    </div>
+                    <hr>
+                    <p><i class="fas fa-microphone-alt"></i> <strong>Hundred</strong> — это шаг к осознанному, безопасному и комфортному соседству. Мы решаем реальные боли рынка ЖКХ с помощью современных технологий.</p>
+                </div>
+            `
+        }
+    };
+
+    function renderView(viewId) {
+        const container = document.getElementById('mainContent');
+        const data = viewsData[viewId];
+        if(data) {
+            container.innerHTML = data.content;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.getAttribute('data-view') === viewId) {
+                    btn.classList.add('active');
+                }
+            });
+            container.scrollTop = 0;
+        }
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const view = btn.getAttribute('data-view');
+            if(view) renderView(view);
+        });
+    });
+
+    renderView('overall');
+</script>
+</body>
+</html>
